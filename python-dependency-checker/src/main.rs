@@ -1,5 +1,7 @@
 use clap::Parser; 
 use anyhow::{Context, Result};
+use std::io::{self, Stdout, Write};
+mod client;
 
 #[derive(Parser)]
 struct Cli {
@@ -11,17 +13,29 @@ struct Cli {
 
 
 fn main() -> Result<()> {
-    let args = Cli::parse(); 
+    let stdout: Stdout = io::stdout();
+    let mut handle = io::BufWriter::new(stdout);
 
-    let content = std::fs::read_to_string(&args.path)
+
+    let args: Cli = Cli::parse(); 
+
+    let content: String = std::fs::read_to_string(&args.path)
         .with_context(|| format!("Could not read file `{}`", args.path.display()))?;
 
 
+    let extension: Option<&std::ffi::OsStr> = args.path.extension();
+
+    writeln!(handle, "{:?}", extension)?;
+
+    client::call_client();
+
     for line in content.lines(){
         if line.contains(&args.pattern){
-            println!("{}", line)
+            writeln!(handle, "{}", line)?;
         }
     }
+
+    handle.flush()?;
 
     Ok(())
 }
