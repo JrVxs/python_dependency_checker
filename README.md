@@ -8,7 +8,7 @@ Hi, and welcome to my python dependency checker written in Rust. I started this 
   - [x] Chapter 1.3
   - [x] Chapter 1.4
   - [x] Chapter 1.5
-  - [ ] Chapter 1.6
+  - [x] Chapter 1.6
   - [ ] Chapter 1.7
   - [ ] Chapter 2.1
   - [ ] Chapter 2.2
