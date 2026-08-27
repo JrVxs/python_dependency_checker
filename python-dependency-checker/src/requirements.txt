@@ -1,0 +1,2 @@
+fastapi==2.3.1
+faulty_package==3.2.1

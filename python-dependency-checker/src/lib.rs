@@ -1,18 +1,41 @@
-use anyhow::Result;
+use std::fmt;
 
-#[test]
-fn find_a_line() -> Result<()>{
-    let mut result = Vec::new();
-    find_lines("lorem ipsum\ndolor sit amet", "lorem", &mut result)?;
-    assert_eq!(result, b"lorem ipsum\n");
-    Ok(())
+pub struct ReqList {
+    reqs: Vec<Vec<String>>,
 }
 
-pub fn find_lines(content: &str, pattern: &str, mut writer: impl std::io::Write) -> Result<()>{
-    for line in content.lines(){
-        if line.contains(pattern){
-            writeln!(writer, "{}", line)?;
+impl fmt::Display for ReqList {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let vec = &self.reqs;
+
+        for (_i, list) in vec.iter().enumerate() {
+            write!(f, "[")?;
+            for (j, req) in list.iter().enumerate() {
+                if j != 0 {
+                    write!(f, ", ")?;
+                }
+                write!(f, "{}", req)?;
+            }
+            write!(f, "] \n")?;
         }
+        write!(f, "")
     }
-    Ok(())
+}
+#[test]
+fn parse_python_req_txt_file() {
+    let packages: ReqList;
+    packages = find_lines("fastapi==2.3.1");
+    assert_eq!(packages.reqs, [["fastapi"]]);
+}
+
+pub fn find_lines(content: &str) -> ReqList {
+    let mut results: ReqList = ReqList { reqs: Vec::new() };
+    for line in content.lines() {
+        let split_line: Vec<String> = line
+            .split("==")
+            .map(|item: &str| item.to_string())
+            .collect();
+        results.reqs.push(split_line);
+    }
+    return results;
 }
